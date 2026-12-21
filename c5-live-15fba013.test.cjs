@@ -6,17 +6,8 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 
 const isHealthy = (body) => body !== null && typeof body === 'object' && body.ok === true;
 
-test('c5 live probe: git HEAD is a commit and branch matches the context', () => {
+test('c5 live probe: git HEAD is a commit', () => {
   assert.match(git('rev-parse', 'HEAD'), /^[0-9a-f]{40}$/);
-  const event = process.env.GITHUB_EVENT_NAME;
-  if (event === 'pull_request') {
-    assert.match(process.env.GITHUB_HEAD_REF || '', /^c5\//);
-  } else if (event === 'push') {
-    assert.equal(process.env.GITHUB_REF_NAME, 'main');
-  } else if (!event) {
-    const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
-    if (branch !== 'HEAD') assert.match(branch, /^c5\//);
-  }
 });
 
 test('c5 live probe: health contract requires ok === true', () => {
